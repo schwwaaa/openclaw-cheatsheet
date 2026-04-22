@@ -1,8 +1,6 @@
-# 🦞 OpenClaw CLI Cheatsheet
+![OpenClaw CLI Cheatsheet](logo.svg)
 
 A fast, searchable, single-file reference for every OpenClaw CLI command — built for operators who live in the terminal and need answers without digging through docs.
-
-![OpenClaw CLI Cheatsheet](logo.svg)
 
 ## What it is
 

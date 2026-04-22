@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaw CLI Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161d;
+    --surface2: #1a1e28;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --accent: #ff5a2d;
+    --accent2: #ff8c5a;
+    --cmd: #7eb8f7;
+    --arg: #f7c948;
+    --flag: #7ec4a4;
+    --text: #e8eaf0;
+    --muted: #7a7f8e;
+    --dim: #3a3f4d;
+    --star-bg: rgba(255,90,45,0.12);
+    --star-border: rgba(255,90,45,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,90,45,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,90,45,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 48px 0 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--text); }
+
+  .version-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--muted);
+  }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  #q {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #q:focus { border-color: var(--accent); }
+  #q::placeholder { color: var(--muted); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .tab {
+    padding: 5px 12px;
+    font-size: 11px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+
+  .tab:hover { border-color: var(--border2); color: var(--text); }
+
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Global flags bar */
+  .gf-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+  }
+
+  .gf-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .gf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .gf-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .gf-chip .k { color: var(--flag); font-size: 12px; }
+  .gf-chip .v { color: var(--muted); font-size: 10px; }
+
+  /* Section */
+  .section { margin-bottom: 0; }
+
+  .section-head {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0 0 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Command rows */
+  .cmd-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .cmd-table tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  .cmd-table tr:last-child { border-bottom: none; }
+  .cmd-table tr:hover { background: rgba(255,255,255,0.025); }
+
+  .cmd-table tr.is-star {
+    background: var(--star-bg);
+  }
+
+  .cmd-table tr.is-star:hover {
+    background: rgba(255,90,45,0.18);
+  }
+
+  .cmd-table td {
+    padding: 8px 10px;
+    vertical-align: top;
+  }
+
+  .td-cmd {
+    font-size: 12.5px;
+    color: var(--cmd);
+    white-space: nowrap;
+    width: 45%;
+  }
+
+  .td-cmd .arg { color: var(--arg); }
+  .td-cmd .flag { color: var(--flag); }
+  .td-cmd .pipe { color: var(--muted); }
+
+  .td-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .star-badge {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 5px;
+    border: 1px solid var(--star-border);
+    border-radius: 3px;
+    color: var(--accent2);
+    margin-left: 8px;
+    vertical-align: middle;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .no-results {
+    padding: 48px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Multi-section search results */
+  .results-section { margin-bottom: 28px; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 3px; }
+
+  @media (max-width: 640px) {
+    .td-cmd { white-space: normal; width: auto; }
+    .controls { flex-direction: column; }
+    .search-wrap { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-top">
+      <div class="logo">open<span>claw</span></div>
+      <div class="version-badge">2026.3+</div>
+    </div>
+    <div class="tagline">// cli command reference &mdash; logs, tails, gateway, channels &amp; more</div>
+  </header>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input id="q" type="text" placeholder="search commands, flags, descriptions..." oninput="filter()" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--cmd)"></div>command
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--arg)"></div>&lt;argument&gt;
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--flag)"></div>--flag
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--accent)"></div>★ top pick
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="gf-bar" id="gf"></div>
+
+  <div id="out"></div>
+
+</div>
+
+<script>
+const DATA = {
+  "global flags": {
+    hide: true,
+    cmds:[
+      ["--profile <n>","Use a named config profile"],
+      ["--dev","Use dev config and workspace"],
+      ["--json","Machine-readable JSON output"],
+      ["--plain","Plain text output (where supported)"],
+      ["--no-color","Disable ANSI styling (NO_COLOR=1 also works)"],
+      ["--no-progress","Suppress progress indicators"],
+      ["-V / --version","Print version and exit"],
+    ]
+  },
+  "logs & tailing": {
+    cmds:[
+      ["openclaw logs","Tail last 500 lines of gateway log","star"],
+      ["openclaw logs --follow","Stream logs live in real time","star"],
+      ["openclaw logs --follow --local-time","Stream with timestamps in your local timezone","star"],
+      ["openclaw logs --limit 200","Show last 200 lines"],
+      ["openclaw logs --limit 50","Show last 50 lines (quick scan)"],
+      ["openclaw logs --json","Output as JSON for piping"],
+      ["openclaw logs --json | jq '.level==\"error\"'","Filter to error-level events only","star"],
+      ["openclaw logs --plain","Plain text, no ANSI color"],
+      ["openclaw logs --no-color","Disable color without disabling structure"],
+      ["openclaw channels logs --channel all","View logs from all channels"],
+      ["openclaw channels logs --channel telegram","View logs for a specific channel","star"],
+      ["openclaw gateway logs","Alias — gateway-scoped log tail via RPC"],
+    ]
+  },
+  "gateway": {
+    cmds:[
+      ["openclaw gateway run","Run gateway in foreground (best for debugging)","star"],
+      ["openclaw gateway start","Start as background service"],
+      ["openclaw gateway stop","Stop the service"],
+      ["openclaw gateway restart","Restart — apply config changes","star"],
+      ["openclaw gateway install","Install as system service"],
+      ["openclaw gateway uninstall","Remove system service"],
+      ["openclaw gateway status","Detailed status: log path, config snapshot, auth","star"],
+      ["openclaw gateway health","Quick health check"],
+      ["openclaw gateway probe","Connection probe to verify RPC"],
+      ["openclaw gateway discover","Discover gateways on the network"],
+      ["openclaw gateway status --json","JSON status for scripting"],
+    ]
+  },
+  "status & doctor": {
+    cmds:[
+      ["openclaw status","Channel + session diagnostics overview","star"],
+      ["openclaw status --deep","Live probes against every channel","star"],
+      ["openclaw status --all","Add per-agent session store details"],
+      ["openclaw status --usage","Show resource usage stats"],
+      ["openclaw doctor","Run health checks and auto-fix issues","star"],
+      ["openclaw doctor --fix","Attempt auto-fix of detected problems"],
+    ]
+  },
+  "channels": {
+    cmds:[
+      ["openclaw channels list","List all configured channels","star"],
+      ["openclaw channels status","Health of all channels","star"],
+      ["openclaw channels status --channel telegram","Health of a specific channel"],
+      ["openclaw channels status --probe","Live probe each channel"],
+      ["openclaw channels capabilities --channel discord --target channel:ID","What a channel supports"],
+      ["openclaw channels resolve --channel slack \"#general\" \"@jane\"","Resolve names to internal IDs"],
+      ["openclaw channels add --channel telegram --token <token>","Add a channel (launches wizard)"],
+      ["openclaw channels remove --channel telegram","Remove a channel"],
+      ["openclaw channels remove --channel telegram --delete","Remove and delete all channel data"],
+      ["openclaw channels reconnect --channel telegram","Force reconnect a channel"],
+    ]
+  },
+  "config": {
+    cmds:[
+      ["openclaw config get","Read all config values","star"],
+      ["openclaw config get <key>","Read a specific key"],
+      ["openclaw config set <key> <value>","Write a config value"],
+      ["openclaw config unset <key>","Remove a config key"],
+      ["openclaw configure","Re-run interactive setup steps"],
+      ["openclaw reset --scope config","Reset config only (preserves sessions + credentials)"],
+      ["openclaw reset","Full reset"],
+    ]
+  },
+  "cron": {
+    cmds:[
+      ["openclaw cron list","List all scheduled cron jobs","star"],
+      ["openclaw cron status","Show cron system status"],
+      ["openclaw cron runs","View run history","star"],
+      ["openclaw cron run <n>","Trigger a job manually"],
+      ["openclaw cron add","Create a new cron job"],
+      ["openclaw cron edit <n>","Modify an existing job"],
+      ["openclaw cron rm <n>","Delete a job"],
+      ["openclaw cron enable <n>","Enable a disabled job"],
+      ["openclaw cron disable <n>","Disable without deleting"],
+    ]
+  },
+  "agents & models": {
+    cmds:[
+      ["openclaw agents list","List all configured agents"],
+      ["openclaw agents add","Add a new agent"],
+      ["openclaw agents delete <n>","Delete an agent"],
+      ["openclaw agent acp status","ACP (agent communication) status"],
+      ["openclaw agent sessions","List active sessions"],
+      ["openclaw models list","List available models"],
+      ["openclaw models status","Show current model status","star"],
+      ["openclaw models set <model>","Set the active model"],
+      ["openclaw models set-image <model>","Set the image-capable model"],
+      ["openclaw models fallbacks list","List model fallbacks"],
+      ["openclaw models fallbacks add <model>","Add a fallback model"],
+      ["openclaw models aliases list","List model aliases"],
+    ]
+  },
+  "auth & security": {
+    cmds:[
+      ["openclaw auth add","Add auth credentials"],
+      ["openclaw auth setup-token","Generic token setup"],
+      ["openclaw auth paste-token","Paste a token from clipboard"],
+      ["openclaw auth order get","Show auth resolution order"],
+      ["openclaw auth order set","Set auth resolution order"],
+      ["openclaw security audit","Run security audit","star"],
+      ["openclaw security secrets reload","Reload secrets without restart"],
+      ["openclaw security scan","Security scan"],
+    ]
+  },
+  "memory & skills": {
+    cmds:[
+      ["openclaw memory status","Show memory system status"],
+      ["openclaw memory index","Re-index memory"],
+      ["openclaw memory search <query>","Search memory"],
+      ["openclaw skills list","List installed skills"],
+      ["openclaw skills info <n>","Info about a skill"],
+      ["openclaw skills check","Check skill health"],
+      ["openclaw plugins list","List installed plugins"],
+      ["openclaw plugins install <n>","Install a plugin"],
+      ["openclaw plugins enable <n>","Enable a plugin"],
+      ["openclaw plugins disable <n>","Disable a plugin"],
+    ]
+  },
+  "sandbox & nodes": {
+    cmds:[
+      ["openclaw sandbox list","List sandboxes"],
+      ["openclaw sandbox recreate","Recreate sandbox environment"],
+      ["openclaw sandbox explain","Explain sandbox config"],
+      ["openclaw nodes list","List configured nodes"],
+      ["openclaw node run <cmd>","Run a command on a node"],
+      ["openclaw node status","Node status"],
+      ["openclaw node install","Install node service"],
+      ["openclaw node restart","Restart node"],
+      ["openclaw approvals get","Get current approval policy"],
+      ["openclaw approvals set","Set approval policy"],
+      ["openclaw approvals allowlist add <pattern>","Add to command allowlist"],
+    ]
+  },
+  "browser": {
+    cmds:[
+      ["openclaw browser status","Browser automation status"],
+      ["openclaw browser start","Start the browser agent"],
+      ["openclaw browser stop","Stop the browser agent"],
+      ["openclaw browser tabs open <url>","Open a new tab"],
+      ["openclaw browser screenshot","Take a screenshot"],
+      ["openclaw browser snapshot","Full page snapshot"],
+      ["openclaw browser navigate <url>","Navigate to URL"],
+      ["openclaw browser profiles create-profile","Create a browser profile"],
+      ["openclaw browser reset-profile","Reset browser profile"],
+    ]
+  },
+  "setup & misc": {
+    cmds:[
+      ["openclaw onboard","Interactive setup wizard"],
+      ["openclaw onboard --install-daemon","Setup + install daemon (recommended first run)","star"],
+      ["openclaw onboard --non-interactive","For Docker/CI environments"],
+      ["openclaw dashboard","Open web dashboard"],
+      ["openclaw backup create","Create a backup"],
+      ["openclaw backup verify","Verify backup integrity"],
+      ["openclaw stats","Show usage stats"],
+      ["openclaw stats heartbeat","Heartbeat stats"],
+      ["openclaw stats tokens","Token usage stats"],
+      ["openclaw update","Update OpenClaw"],
+      ["openclaw uninstall","Uninstall OpenClaw"],
+      ["openclaw completion","Shell completion setup"],
+    ]
+  }
+};
+
+const CATS = Object.keys(DATA).filter(k => !DATA[k].hide);
+let active = "logs & tailing";
+
+function tokenize(cmd) {
+  return cmd.split(' ').map(p => {
+    if (p.startsWith('--') || p === '-V') return `<span class="flag">${p}</span>`;
+    if (p.startsWith('<') || p === '|') return `<span class="arg">${p}</span>`;
+    if (p === '|') return `<span class="pipe">${p}</span>`;
+    return p;
+  }).join(' ');
+}
+
+function buildTabs() {
+  const el = document.getElementById('tabs');
+  el.innerHTML = '';
+  CATS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (c === active ? ' active' : '');
+    b.textContent = c;
+    b.onclick = () => { active = c; buildTabs(); document.getElementById('q').value = ''; renderSection(c); };
+    el.appendChild(b);
+  });
+}
+
+function buildGF() {
+  const gf = DATA['global flags'];
+  document.getElementById('gf').innerHTML =
+    '<div class="gf-label">global flags — work with any command</div>' +
+    '<div class="gf-chips">' +
+    gf.cmds.map(([k, v]) => `<div class="gf-chip"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('') +
+    '</div>';
+}
+
+function renderRows(rows) {
+  return '<table class="cmd-table"><tbody>' +
+    rows.map(([cmd, desc, badge]) => {
+      const isStar = badge === 'star';
+      const starBadge = isStar ? '<span class="star-badge">★ TOP</span>' : '';
+      return `<tr class="${isStar ? 'is-star' : ''}">
+        <td class="td-cmd">${tokenize(cmd)}${starBadge}</td>
+        <td class="td-desc">${desc}</td>
+      </tr>`;
+    }).join('') +
+    '</tbody></table>';
+}
+
+function renderSection(cat) {
+  const sec = DATA[cat];
+  document.getElementById('out').innerHTML =
+    '<div class="section">' +
+    '<div class="section-head">' + cat + '</div>' +
+    renderRows(sec.cmds) +
+    '</div>';
+}
+
+function filter() {
+  const q = document.getElementById('q').value.toLowerCase().trim();
+  if (!q) { renderSection(active); return; }
+
+  const out = document.getElementById('out');
+  const byCat = {};
+  CATS.forEach(cat => {
+    const rows = DATA[cat].cmds.filter(([cmd, desc]) => (cmd + ' ' + desc).toLowerCase().includes(q));
+    if (rows.length) byCat[cat] = rows;
+  });
+
+  if (!Object.keys(byCat).length) {
+    out.innerHTML = '<div class="no-results">no commands match "' + q + '"</div>';
+    return;
+  }
+
+  out.innerHTML = Object.entries(byCat).map(([cat, rows]) =>
+    '<div class="results-section">' +
+    '<div class="section-head">' + cat + '</div>' +
+    renderRows(rows) +
+    '</div>'
+  ).join('');
+}
+
+buildTabs();
+buildGF();
+renderSection(active);
+</script>
+</body>
+</html>
